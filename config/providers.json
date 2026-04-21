@@ -1,0 +1,183 @@
+{
+  "openai": {
+    "url_patterns": ["openai.com", "api.openai"],
+    "auth_type": "bearer",
+    "test_endpoint": "/v1/models",
+    "method": "GET",
+    "success_status": [200],
+    "error_keys": ["error"],
+    "description": "OpenAI API"
+  },
+  "anthropic": {
+    "url_patterns": ["anthropic.com", "api.anthropic"],
+    "auth_type": "x-api-key",
+    "test_endpoint": "/v1/models",
+    "method": "GET",
+    "success_status": [200],
+    "error_keys": ["error"],
+    "extra_headers": { "anthropic-version": "2023-06-01" },
+    "description": "Anthropic API"
+  },
+  "stripe": {
+    "url_patterns": ["stripe.com", "api.stripe"],
+    "auth_type": "bearer",
+    "test_endpoint": "/v1/charges?limit=1",
+    "method": "GET",
+    "success_status": [200],
+    "error_keys": ["error"],
+    "description": "Stripe API"
+  },
+  "github": {
+    "url_patterns": ["api.github.com", "github.com/api"],
+    "auth_type": "bearer",
+    "test_endpoint": "/user",
+    "method": "GET",
+    "success_status": [200],
+    "error_keys": ["message"],
+    "description": "GitHub API"
+  },
+  "twilio": {
+    "url_patterns": ["twilio.com", "api.twilio"],
+    "auth_type": "bearer",
+    "test_endpoint": "/2010-04-01/Accounts.json",
+    "method": "GET",
+    "success_status": [200],
+    "error_keys": ["message", "code"],
+    "description": "Twilio API"
+  },
+  "sendgrid": {
+    "url_patterns": ["sendgrid.com", "api.sendgrid"],
+    "auth_type": "bearer",
+    "test_endpoint": "/v3/user/profile",
+    "method": "GET",
+    "success_status": [200],
+    "error_keys": ["errors"],
+    "description": "SendGrid API"
+  },
+  "mailchimp": {
+    "url_patterns": ["mailchimp.com", "api.mailchimp"],
+    "auth_type": "bearer",
+    "test_endpoint": "/3.0/ping",
+    "method": "GET",
+    "success_status": [200],
+    "error_keys": ["detail", "status"],
+    "description": "Mailchimp API"
+  },
+  "shopify": {
+    "url_patterns": ["shopify.com", "myshopify"],
+    "auth_type": "x-api-key",
+    "test_endpoint": "/admin/api/2024-01/shop.json",
+    "method": "GET",
+    "success_status": [200],
+    "error_keys": ["errors"],
+    "description": "Shopify API"
+  },
+  "hubspot": {
+    "url_patterns": ["hubspot.com", "api.hubspot"],
+    "auth_type": "bearer",
+    "test_endpoint": "/crm/v3/objects/contacts?limit=1",
+    "method": "GET",
+    "success_status": [200],
+    "error_keys": ["message", "category"],
+    "description": "HubSpot API"
+  },
+  "slack": {
+    "url_patterns": ["slack.com", "api.slack"],
+    "auth_type": "bearer",
+    "test_endpoint": "/api/auth.test",
+    "method": "GET",
+    "success_status": [200],
+    "error_keys": ["error"],
+    "description": "Slack API"
+  },
+  "discord": {
+    "url_patterns": ["discord.com", "discordapp.com"],
+    "auth_type": "bearer",
+    "test_endpoint": "/api/v10/users/@me",
+    "method": "GET",
+    "success_status": [200],
+    "error_keys": ["message", "code"],
+    "description": "Discord API"
+  },
+  "twitter": {
+    "url_patterns": ["api.twitter.com", "api.x.com"],
+    "auth_type": "bearer",
+    "test_endpoint": "/2/users/me",
+    "method": "GET",
+    "success_status": [200],
+    "error_keys": ["errors", "detail"],
+    "description": "Twitter/X API"
+  },
+  "google": {
+    "url_patterns": ["googleapis.com", "google.com/apis"],
+    "auth_type": "bearer",
+    "test_endpoint": "/oauth2/v1/userinfo",
+    "method": "GET",
+    "success_status": [200],
+    "error_keys": ["error"],
+    "description": "Google APIs"
+  },
+  "aws": {
+    "url_patterns": ["amazonaws.com", "aws.amazon"],
+    "auth_type": "bearer",
+    "test_endpoint": "/",
+    "method": "GET",
+    "success_status": [200],
+    "error_keys": ["Error", "message"],
+    "description": "AWS APIs"
+  },
+  "cohere": {
+    "url_patterns": ["cohere.com", "api.cohere"],
+    "auth_type": "bearer",
+    "test_endpoint": "/v1/models",
+    "method": "GET",
+    "success_status": [200],
+    "error_keys": ["message"],
+    "description": "Cohere API"
+  },
+  "replicate": {
+    "url_patterns": ["replicate.com", "api.replicate"],
+    "auth_type": "bearer",
+    "test_endpoint": "/v1/models",
+    "method": "GET",
+    "success_status": [200],
+    "error_keys": ["detail"],
+    "description": "Replicate API"
+  },
+  "pinecone": {
+    "url_patterns": ["pinecone.io", "api.pinecone"],
+    "auth_type": "x-api-key",
+    "test_endpoint": "/indexes",
+    "method": "GET",
+    "success_status": [200],
+    "error_keys": ["error", "message"],
+    "description": "Pinecone API"
+  },
+  "deepgram": {
+    "url_patterns": ["deepgram.com", "api.deepgram"],
+    "auth_type": "bearer",
+    "test_endpoint": "/v1/projects",
+    "method": "GET",
+    "success_status": [200],
+    "error_keys": ["err_code", "err_msg"],
+    "description": "Deepgram API"
+  },
+  "resend": {
+    "url_patterns": ["resend.com", "api.resend"],
+    "auth_type": "bearer",
+    "test_endpoint": "/emails",
+    "method": "GET",
+    "success_status": [200],
+    "error_keys": ["message", "name"],
+    "description": "Resend API"
+  },
+  "cloudflare": {
+    "url_patterns": ["cloudflare.com", "api.cloudflare"],
+    "auth_type": "bearer",
+    "test_endpoint": "/client/v4/user",
+    "method": "GET",
+    "success_status": [200],
+    "error_keys": ["errors"],
+    "description": "Cloudflare API"
+  }
+}

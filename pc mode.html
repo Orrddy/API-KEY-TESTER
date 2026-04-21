@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>PrecisionTester - Smart API Key Tester</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "secondary-fixed": "#dbe1ff",
+                        "on-error": "#ffffff",
+                        "on-background": "#191c1d",
+                        "primary-fixed": "#dbe1ff",
+                        "on-tertiary-container": "#ffede6",
+                        "on-primary-fixed-variant": "#003ea8",
+                        "surface-bright": "#f8f9fa",
+                        "on-tertiary": "#ffffff",
+                        "secondary": "#495c95",
+                        "inverse-primary": "#b4c5ff",
+                        "on-error-container": "#93000a",
+                        "on-secondary-fixed": "#00174b",
+                        "on-surface": "#191c1d",
+                        "secondary-fixed-dim": "#b4c5ff",
+                        "tertiary-container": "#bc4800",
+                        "outline": "#737686",
+                        "inverse-on-surface": "#f0f1f2",
+                        "surface": "#f8f9fa",
+                        "tertiary-fixed": "#ffdbcd",
+                        "surface-container-low": "#f3f4f5",
+                        "on-primary-fixed": "#00174b",
+                        "on-secondary": "#ffffff",
+                        "surface-variant": "#e1e3e4",
+                        "surface-container": "#edeeef",
+                        "background": "#f8f9fa",
+                        "on-secondary-container": "#394c84",
+                        "surface-tint": "#0053db",
+                        "error": "#ba1a1a",
+                        "on-tertiary-fixed": "#360f00",
+                        "surface-container-highest": "#e1e3e4",
+                        "on-primary-container": "#eeefff",
+                        "tertiary": "#943700",
+                        "error-container": "#ffdad6",
+                        "primary-fixed-dim": "#b4c5ff",
+                        "surface-dim": "#d9dadb",
+                        "surface-container-high": "#e7e8e9",
+                        "tertiary-fixed-dim": "#ffb596",
+                        "primary-container": "#2563eb",
+                        "outline-variant": "#c3c6d7",
+                        "on-primary": "#ffffff",
+                        "on-surface-variant": "#434655",
+                        "secondary-container": "#acbfff",
+                        "inverse-surface": "#2e3132",
+                        "primary": "#004ac6",
+                        "surface-container-lowest": "#ffffff",
+                        "on-secondary-fixed-variant": "#31447b",
+                        "on-tertiary-fixed-variant": "#7d2d00"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "fontFamily": {
+                        "headline": ["Inter"],
+                        "body": ["Inter"],
+                        "label": ["Inter"],
+                        "mono": ["JetBrains Mono"]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        body { font-family: 'Inter', sans-serif; background-color: #ffffff; }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+        .glass-panel { background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(20px); }
+        .mono-text { font-family: 'JetBrains Mono', monospace; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+    </style>
+</head>
+<body class="text-on-surface bg-surface-container-lowest antialiased">
+<!-- TopNavBar (Shared Component) -->
+<nav class="flex justify-between items-center px-6 h-14 w-full docked full-width top-0 z-50 border-b border-slate-100 bg-white font-['Inter'] tracking-tight text-sm font-medium">
+<div class="flex items-center gap-8">
+<span class="text-lg font-bold tracking-tighter text-slate-900">PrecisionTester</span>
+<div class="hidden md:flex gap-6">
+<a class="text-blue-600 font-semibold" href="#">Docs</a>
+<a class="text-slate-500 hover:text-blue-600 transition-colors" href="#">API Reference</a>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<button class="material-symbols-outlined text-slate-500 hover:text-blue-600 transition-all" data-icon="dark_mode">dark_mode</button>
+<button class="material-symbols-outlined text-slate-500 hover:text-blue-600 transition-all" data-icon="notifications">notifications</button>
+<div class="h-8 w-8 rounded-full bg-surface-container overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="professional portrait of a software engineer in a clean modern office setting with soft natural lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCPtL9JY5YGt24VzwW4Y5J97FQpZkK2j6YbgAqM1hlqRno-Ld-U4NXXlD392pncQASLjzpNQ9Mp3xhTOQW-bT9sjkSvhcoQ3LvWmVZAPgvzVlk4LVnSXL9h3wBCFWrKzfOmo_R-jNKZy230xnYaquJiNHO92lqfwHGFa2aQUMKPnBzPDsCCpefF8wT0re3M1jCS7id4_MOjY9DatFmqCRLvuTkeKROLYhvbmb8MPA2VumLuRccv7a2Q0wlT2-D7sJ8JW2Rh0jyCGzY"/>
+</div>
+</div>
+</nav>
+<div class="flex h-[calc(100vh-3.5rem)] overflow-hidden">
+<!-- Left Column: SideNavBar (Shared Component) -->
+<aside class="flex flex-col gap-4 p-4 border-r border-slate-100 bg-slate-50 h-screen w-64 sticky left-0 top-0">
+<div class="px-2 py-4">
+<div class="flex items-center gap-3 mb-1">
+<div class="w-8 h-8 rounded-lg bg-primary-container flex items-center justify-center">
+<span class="material-symbols-outlined text-white text-sm" data-icon="terminal">terminal</span>
+</div>
+<div>
+<h2 class="text-sm font-bold text-slate-900 leading-tight">Test History</h2>
+<p class="text-[10px] uppercase tracking-widest text-slate-500 font-semibold">Precision Logs</p>
+</div>
+</div>
+</div>
+<button class="w-full py-2.5 bg-primary-container text-white rounded-lg font-semibold text-sm flex items-center justify-center gap-2 shadow-sm active:scale-[0.98] transition-transform">
+<span class="material-symbols-outlined text-sm" data-icon="add">add</span>
+                New Test
+            </button>
+<div class="mt-4 space-y-1">
+<div class="bg-white text-blue-600 rounded-lg shadow-sm font-bold p-3 flex items-center justify-between group cursor-pointer active:scale-[0.98] transition-transform duration-150">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-blue-600" data-icon="check_circle">check_circle</span>
+<span class="font-mono text-xs tracking-tighter">****abcd - Stripe</span>
+</div>
+</div>
+<div class="text-slate-500 hover:bg-slate-100 rounded-lg p-3 flex items-center justify-between cursor-pointer group transition-colors">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-error" data-icon="error">error</span>
+<span class="font-mono text-xs tracking-tighter">****99ef - AWS</span>
+</div>
+</div>
+<div class="text-slate-500 hover:bg-slate-100 rounded-lg p-3 flex items-center justify-between cursor-pointer group transition-colors">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-blue-600" data-icon="check_circle">check_circle</span>
+<span class="font-mono text-xs tracking-tighter">****xywz - OpenAI</span>
+</div>
+</div>
+<div class="text-slate-500 hover:bg-slate-100 rounded-lg p-3 flex items-center justify-between cursor-pointer group transition-colors">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-secondary" data-icon="pending">pending</span>
+<span class="font-mono text-xs tracking-tighter">****1234 - Twilio</span>
+</div>
+</div>
+<div class="text-slate-500 hover:bg-slate-100 rounded-lg p-3 flex items-center justify-between cursor-pointer group transition-colors">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-blue-600" data-icon="check_circle">check_circle</span>
+<span class="font-mono text-xs tracking-tighter">****7766 - GitHub</span>
+</div>
+</div>
+</div>
+<div class="mt-auto pt-6 border-t border-slate-200">
+<div class="flex justify-between items-center px-2 py-3 w-full font-['Inter'] text-[11px] text-slate-400">
+<span>PrecisionTester v1.2.4</span>
+<div class="flex gap-2">
+<span class="hover:text-slate-600 cursor-pointer">Status</span>
+<span class="hover:text-slate-600 cursor-pointer">Terms</span>
+</div>
+</div>
+</div>
+</aside>
+<!-- Center Column: Configuration (The Canvas) -->
+<main class="flex-1 overflow-y-auto no-scrollbar p-10 bg-surface-container-lowest">
+<header class="max-w-2xl mb-12">
+<h1 class="text-4xl font-extrabold tracking-tight text-on-surface mb-2">Smart API Key Tester</h1>
+<p class="text-on-surface-variant text-lg">Execute high-precision diagnostic sequences on any REST endpoint with automated authentication discovery.</p>
+</header>
+<section class="max-w-2xl space-y-10">
+<!-- API Key Config Card -->
+<div class="bg-surface-container-low p-8 rounded-xl space-y-6">
+<div class="space-y-4">
+<label class="block">
+<span class="text-[11px] font-bold uppercase tracking-[0.1em] text-on-surface-variant mb-1.5 block">Target API Key</span>
+<div class="relative group">
+<input class="w-full bg-surface-container-lowest border-0 rounded-lg px-4 py-3 font-mono text-sm focus:ring-2 focus:ring-primary transition-all" placeholder="Enter key..." type="password" value="sk_live_51Mxxxxxxxxxxxxxxxx"/>
+<button class="absolute right-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant hover:text-primary transition-colors" data-icon="visibility">visibility</button>
+</div>
+</label>
+<div class="grid grid-cols-2 gap-4">
+<label class="block">
+<span class="text-[11px] font-bold uppercase tracking-[0.1em] text-on-surface-variant mb-1.5 block">Base URL</span>
+<input class="w-full bg-surface-container-lowest border-0 rounded-lg px-4 py-3 font-mono text-sm focus:ring-2 focus:ring-primary transition-all" type="text" value="https://api.openai.com/v1"/>
+</label>
+<label class="block">
+<span class="text-[11px] font-bold uppercase tracking-[0.1em] text-on-surface-variant mb-1.5 block">Test Endpoint</span>
+<input class="w-full bg-surface-container-lowest border-0 rounded-lg px-4 py-3 font-mono text-sm focus:ring-2 focus:ring-primary transition-all" type="text" value="/models"/>
+</label>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-8 pt-4">
+<div>
+<span class="text-[11px] font-bold uppercase tracking-[0.1em] text-on-surface-variant mb-3 block">Provider Mode</span>
+<div class="flex gap-2 p-1 bg-surface-container-high rounded-lg">
+<button class="flex-1 py-1.5 px-3 bg-surface-container-lowest rounded shadow-sm text-xs font-bold text-primary transition-all">Auto</button>
+<button class="flex-1 py-1.5 px-3 text-xs font-medium text-on-surface-variant hover:text-on-surface">Manual</button>
+</div>
+<p class="mt-3 text-[10px] text-on-surface-variant/70 leading-relaxed italic">
+                                System will attempt multiple authentication strategies to identify the target provider automatically.
+                            </p>
+</div>
+<div>
+<span class="text-[11px] font-bold uppercase tracking-[0.1em] text-on-surface-variant mb-3 block">Auth Type</span>
+<select class="w-full bg-surface-container-lowest border-0 rounded-lg px-4 py-2 text-xs font-medium focus:ring-2 focus:ring-primary transition-all">
+<option>Auto-Detect</option>
+<option>Bearer Token</option>
+<option>x-api-key</option>
+<option>Query Parameter</option>
+</select>
+</div>
+</div>
+</div>
+<!-- Custom Headers Section -->
+<div>
+<div class="flex items-center justify-between mb-4">
+<h3 class="text-sm font-bold uppercase tracking-widest text-on-surface-variant">Custom Headers</h3>
+<div class="flex gap-2">
+<button class="text-[10px] font-bold px-2 py-1 bg-surface-container-high hover:bg-surface-container-highest rounded text-on-surface-variant transition-colors">+ Bearer</button>
+<button class="text-[10px] font-bold px-2 py-1 bg-surface-container-high hover:bg-surface-container-highest rounded text-on-surface-variant transition-colors">+ JSON</button>
+</div>
+</div>
+<div class="space-y-2">
+<div class="flex gap-2">
+<input class="flex-1 bg-surface-container-low border-0 rounded px-4 py-2 text-xs font-mono" type="text" value="Content-Type"/>
+<input class="flex-[2] bg-surface-container-low border-0 rounded px-4 py-2 text-xs font-mono" type="text" value="application/json"/>
+<button class="material-symbols-outlined text-on-surface-variant text-sm hover:text-error" data-icon="close">close</button>
+</div>
+<div class="flex gap-2 opacity-50">
+<input class="flex-1 bg-surface-container-low border-0 rounded px-4 py-2 text-xs font-mono" placeholder="Key" type="text"/>
+<input class="flex-[2] bg-surface-container-low border-0 rounded px-4 py-2 text-xs font-mono" placeholder="Value" type="text"/>
+<button class="material-symbols-outlined text-on-surface-variant text-sm" data-icon="add">add</button>
+</div>
+</div>
+</div>
+<button class="w-full py-4 rounded-xl bg-gradient-to-br from-primary-container to-primary text-white font-bold text-lg shadow-lg shadow-primary/10 hover:shadow-primary/20 active:scale-[0.99] transition-all flex items-center justify-center gap-3">
+<span class="material-symbols-outlined" data-icon="bolt">bolt</span>
+                    Test API Key
+                </button>
+</section>
+</main>
+<!-- Right Column: Results & Diagnostics -->
+<aside class="w-[420px] bg-surface-container-low overflow-y-auto no-scrollbar border-l border-slate-100">
+<div class="p-8 space-y-8">
+<!-- Live Diagnostic Timeline -->
+<section>
+<h3 class="text-[11px] font-bold uppercase tracking-widest text-on-surface-variant mb-6 flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+                        Live Diagnostic Timeline
+                    </h3>
+<div class="space-y-6 relative ml-2">
+<div class="absolute left-[11px] top-2 bottom-2 w-[1px] bg-outline-variant"></div>
+<div class="relative pl-8 flex gap-4">
+<div class="absolute left-0 w-6 h-6 rounded-full bg-surface-container-lowest flex items-center justify-center border border-primary z-10">
+<span class="material-symbols-outlined text-[14px] text-primary" data-icon="check">check</span>
+</div>
+<div class="flex-1">
+<p class="text-xs font-bold text-on-surface">Detecting provider</p>
+<p class="text-[10px] text-on-surface-variant">Signature: Open AI Standard</p>
+</div>
+</div>
+<div class="relative pl-8 flex gap-4">
+<div class="absolute left-0 w-6 h-6 rounded-full bg-surface-container-lowest flex items-center justify-center border border-primary z-10">
+<span class="material-symbols-outlined text-[14px] text-primary" data-icon="check">check</span>
+</div>
+<div class="flex-1">
+<p class="text-xs font-bold text-on-surface">Trying auth: Bearer</p>
+<p class="text-[10px] text-on-surface-variant">Strategy verified against /models</p>
+</div>
+</div>
+<div class="relative pl-8 flex gap-4">
+<div class="absolute left-0 w-6 h-6 rounded-full bg-surface-container-lowest flex items-center justify-center border border-primary z-10">
+<span class="w-2 h-2 rounded-full bg-primary animate-ping"></span>
+</div>
+<div class="flex-1">
+<p class="text-xs font-bold text-on-surface">Analyzing response</p>
+<p class="text-[10px] text-on-surface-variant">Parsing JSON payload structure...</p>
+</div>
+</div>
+<div class="relative pl-8 flex gap-4 opacity-40">
+<div class="absolute left-0 w-6 h-6 rounded-full bg-surface-container-high flex items-center justify-center z-10">
+<span class="material-symbols-outlined text-[14px]" data-icon="circle">circle</span>
+</div>
+<div class="flex-1">
+<p class="text-xs font-bold text-on-surface">Final classification</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Results Panel -->
+<div class="bg-surface-container-lowest rounded-xl p-6 shadow-sm border border-outline-variant/10">
+<div class="flex justify-between items-start mb-6">
+<div>
+<span class="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest mb-1 block">Status</span>
+<span class="px-3 py-1 bg-green-100 text-green-700 text-[11px] font-black tracking-tighter rounded-full border border-green-200">ACTIVE</span>
+</div>
+<div class="text-right">
+<span class="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest mb-1 block">Confidence</span>
+<span class="text-2xl font-black text-on-surface tracking-tighter">82%</span>
+</div>
+</div>
+<div class="w-full bg-surface-container h-2 rounded-full mb-6 overflow-hidden">
+<div class="h-full bg-primary rounded-full" style="width: 82%"></div>
+</div>
+<details class="group">
+<summary class="flex items-center justify-between cursor-pointer list-none text-[11px] font-bold text-primary uppercase tracking-widest">
+                            How this was calculated
+                            <span class="material-symbols-outlined text-sm group-open:rotate-180 transition-transform" data-icon="expand_more">expand_more</span>
+</summary>
+<div class="mt-4 text-[11px] text-on-surface-variant leading-relaxed p-4 bg-surface-container-low rounded-lg border border-outline-variant/10">
+                            Confidence is derived from successful 200 OK response, valid JSON structure, and matching model list counts for the OpenAI API specification.
+                        </div>
+</details>
+</div>
+<!-- Multi-Strategy Results -->
+<section class="space-y-3">
+<h4 class="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant">Auth Strategies</h4>
+<div class="bg-surface-container-lowest rounded-lg divide-y divide-outline-variant/10 overflow-hidden border border-outline-variant/10">
+<div class="flex items-center justify-between px-4 py-3">
+<span class="text-xs font-mono">Bearer Token</span>
+<span class="material-symbols-outlined text-green-500 text-lg" data-icon="check_circle">check_circle</span>
+</div>
+<div class="flex items-center justify-between px-4 py-3 bg-surface-container-low/50">
+<span class="text-xs font-mono">x-api-key</span>
+<span class="material-symbols-outlined text-error text-lg" data-icon="cancel">cancel</span>
+</div>
+<div class="flex items-center justify-between px-4 py-3">
+<span class="text-xs font-mono">Query Param</span>
+<span class="material-symbols-outlined text-on-surface-variant/30 text-lg" data-icon="radio_button_unchecked">radio_button_unchecked</span>
+</div>
+</div>
+</section>
+<!-- Metrics Grid -->
+<div class="grid grid-cols-2 gap-3">
+<div class="bg-surface-container-lowest p-4 rounded-lg border border-outline-variant/10">
+<span class="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest mb-1 block">Status Code</span>
+<p class="text-xs font-black text-green-600">200 OK</p>
+</div>
+<div class="bg-surface-container-lowest p-4 rounded-lg border border-outline-variant/10">
+<span class="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest mb-1 block">Provider</span>
+<p class="text-xs font-black text-on-surface">OpenAI</p>
+</div>
+<div class="bg-surface-container-lowest p-4 rounded-lg border border-outline-variant/10">
+<span class="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest mb-1 block">Auth Type</span>
+<p class="text-xs font-black text-on-surface">Bearer</p>
+</div>
+<div class="bg-surface-container-lowest p-4 rounded-lg border border-outline-variant/10">
+<span class="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest mb-1 block">Latency</span>
+<div class="flex items-center gap-2">
+<p class="text-xs font-black text-on-surface">124ms</p>
+<span class="text-[9px] font-bold text-green-600 uppercase tracking-tighter bg-green-50 px-1 rounded">Fast</span>
+</div>
+</div>
+</div>
+<!-- Debug Panel -->
+<details class="bg-inverse-surface rounded-xl overflow-hidden group">
+<summary class="flex items-center justify-between px-6 py-4 cursor-pointer list-none">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-inverse-on-surface" data-icon="data_object">data_object</span>
+<span class="text-xs font-bold text-inverse-on-surface uppercase tracking-widest">Debug Console</span>
+</div>
+<span class="material-symbols-outlined text-inverse-on-surface group-open:rotate-180 transition-transform" data-icon="expand_more">expand_more</span>
+</summary>
+<div class="px-6 pb-6 pt-2">
+<pre class="mono-text text-[10px] text-blue-300 leading-relaxed overflow-x-auto p-4 bg-slate-900 rounded-lg whitespace-pre-wrap">{
+  "object": "list",
+  "data": [
+    {
+      "id": "gpt-4-turbo",
+      "object": "model",
+      "created": 1712361441,
+      "owned_by": "openai"
+    },
+    {
+      "id": "gpt-3.5-turbo",
+      "object": "model",
+      "created": 1677610602,
+      "owned_by": "openai"
+    }
+  ],
+  "request_meta": {
+    "protocol": "HTTP/1.1",
+    "method": "GET",
+    "encoding": "UTF-8"
+  }
+}
+                        </pre>
+</div>
+</details>
+</div>
+</aside>
+</div>
+</body></html>

@@ -1,0 +1,16 @@
+{
+  "version": 2,
+  "builds": [
+    { "src": "api/index.js", "use": "@vercel/node" },
+    { "src": "public/**/*", "use": "@vercel/static" }
+  ],
+  "routes": [
+    { "src": "/test-api-key", "dest": "/api/index.js" },
+    { "src": "/test-multiple", "dest": "/api/index.js" },
+    { "src": "/providers", "dest": "/api/index.js" },
+    { "src": "/health", "dest": "/api/index.js" },
+    { "src": "/plugins", "dest": "/api/index.js" },
+    { "src": "/cache/stats", "dest": "/api/index.js" },
+    { "src": "/(.*)", "dest": "/public/$1" }
+  ]
+}

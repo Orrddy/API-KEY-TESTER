@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+    <title>PrecisionTester - Smart API Key Diagnostics</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#004ac6",
+                        "primary-container": "#2563eb",
+                        "surface": "#ffffff",
+                        "surface-container": "#edeeef",
+                        "surface-container-low": "#f8f9fa",
+                        "surface-container-lowest": "#ffffff",
+                        "on-surface": "#191c1d",
+                        "on-surface-variant": "#434655",
+                        "outline": "#737686",
+                        "outline-variant": "#c3c6d7",
+                        "error": "#ba1a1a",
+                        "inverse-surface": "#2e3132",
+                        "inverse-on-surface": "#f0f1f2",
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "2xl": "1rem",
+                        "full": "9999px"
+                    },
+                    fontFamily: {
+                        "headline": ["Inter"],
+                        "body": ["Inter"],
+                        "mono": ["JetBrains Mono"]
+                    }
+                },
+            },
+        }
+    </script>
+    <style>
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+        body { font-family: 'Inter', sans-serif; -webkit-font-smoothing: antialiased; }
+        .mono-font { font-family: 'JetBrains Mono', monospace; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .glass-header { backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
+        
+        /* Custom scrollbar for history */
+        .history-scroll::-webkit-scrollbar { width: 4px; }
+        .history-scroll::-webkit-scrollbar-track { background: transparent; }
+        .history-scroll::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 10px; }
+        
+        /* Fade in animations */
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .fade-in { animation: fadeIn 0.4s ease-out forwards; }
+    </style>
+</head>
+<body class="bg-surface-container-lowest text-on-surface min-h-screen flex flex-col transition-colors duration-300 dark:bg-slate-950 dark:text-slate-100">
+
+    <!-- Top Navigation Bar -->
+    <header class="fixed top-0 w-full z-50 bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border-b border-slate-200 dark:border-slate-800 shadow-sm">
+        <div class="flex justify-between items-center px-4 md:px-8 h-16 w-full max-w-[1920px] mx-auto">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-primary-container flex items-center justify-center shadow-lg shadow-primary/20">
+                    <span class="material-symbols-outlined text-white text-xl">terminal</span>
+                </div>
+                <div>
+                    <h1 class="font-black tracking-tighter text-blue-700 dark:text-blue-400 text-xl leading-none">PRECISION</h1>
+                    <p class="text-[9px] font-bold uppercase tracking-[0.2em] text-slate-400">Diagnostic Suite</p>
+                </div>
+            </div>
+            
+            <nav class="hidden md:flex gap-8 items-center text-sm font-semibold text-slate-500">
+                <a href="#" class="text-blue-600 border-b-2 border-blue-600 pb-1">Tester</a>
+                <a href="#" class="hover:text-blue-600 transition-colors">Documentation</a>
+                <a href="#" class="hover:text-blue-600 transition-colors">API Keys</a>
+            </nav>
+
+            <div class="flex items-center gap-3">
+                <button id="theme-toggle" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                    <span class="material-symbols-outlined text-slate-500 dark:text-slate-400">dark_mode</span>
+                </button>
+                <div class="h-10 w-10 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden border border-slate-200 dark:border-slate-700">
+                    <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=100" alt="Avatar" class="w-full h-full object-cover">
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Layout -->
+    <div class="flex flex-1 pt-16 h-screen overflow-hidden">
+        
+        <!-- Sidebar: History (Hidden on mobile) -->
+        <aside class="hidden lg:flex flex-col w-72 border-r border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50">
+            <div class="p-6 pb-2">
+                <h2 class="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-4 px-2">Recent Success</h2>
+                <div id="desktop-history" class="space-y-1 overflow-y-auto max-h-[calc(100vh-250px)] no-scrollbar">
+                    <!-- History Items Inject Here -->
+                    <div class="p-3 rounded-xl hover:bg-white dark:hover:bg-slate-800 cursor-pointer transition-all border border-transparent hover:border-slate-200 dark:hover:border-slate-700 opacity-60">
+                        <p class="text-[10px] font-bold text-slate-400 mb-1">No history yet</p>
+                    </div>
+                </div>
+            </div>
+            <div class="mt-auto p-6 border-t border-slate-200 dark:border-slate-800">
+                <div class="flex items-center justify-between text-[11px] font-medium text-slate-500">
+                    <span>v1.2.4 Production</span>
+                    <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-green-500"></span> Online</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Center: Configuration Form -->
+        <main class="flex-1 overflow-y-auto px-4 py-8 md:p-12 history-scroll">
+            <div class="max-w-3xl mx-auto">
+                
+                <!-- Welcome Section -->
+                <div class="mb-10 text-center md:text-left">
+                    <span class="inline-block px-3 py-1 bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 text-[10px] font-black uppercase tracking-widest rounded-full mb-3">System Optimized</span>
+                    <h2 class="text-3xl md:text-5xl font-black tracking-tight mb-4">Smart API Key Tester</h2>
+                    <p class="text-slate-500 dark:text-slate-400 text-lg">Adaptive multi-provider validation logic with real-time response classification.</p>
+                </div>
+
+                <!-- Tabs -->
+                <div class="flex p-1 bg-slate-100 dark:bg-slate-800 rounded-2xl mb-8 max-w-sm">
+                    <button id="tab-single" class="flex-1 py-3 text-xs font-black uppercase tracking-widest rounded-xl bg-white dark:bg-slate-700 shadow-sm text-blue-600 dark:text-blue-400 transition-all">Single Test</button>
+                    <button id="tab-batch" class="flex-1 py-3 text-xs font-black uppercase tracking-widest rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-all">Batch Test</button>
+                </div>
+
+                <!-- Configuration Cards -->
+                <div id="config-forms" class="space-y-8">
+                    
+                    <!-- Single Test Form -->
+                    <div id="form-single" class="space-y-6">
+                        <section class="p-6 md:p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+                            <label class="block mb-6">
+                                <span class="text-[11px] font-black uppercase tracking-[0.2em] text-slate-400 mb-3 block">Target API Key</span>
+                                <div class="relative flex items-center bg-slate-50 dark:bg-slate-950 border border-slate-100 dark:border-slate-800 rounded-xl px-4 py-3 focus-within:ring-2 ring-blue-500 ring-offset-2 dark:ring-offset-slate-900 transition-all">
+                                    <span class="material-symbols-outlined text-slate-400 mr-3">vpn_key</span>
+                                    <input id="api-key" type="password" placeholder="sk_live_..." class="w-full bg-transparent border-none p-0 text-sm font-mono focus:ring-0">
+                                    <button onclick="togglePasswordVisibility('api-key')" class="text-slate-400 hover:text-blue-500 transition-colors">
+                                        <span class="material-symbols-outlined text-lg">visibility</span>
+                                    </button>
+                                </div>
+                            </label>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <label class="block">
+                                    <span class="text-[11px] font-black uppercase tracking-[0.2em] text-slate-400 mb-3 block">Base URL</span>
+                                    <input id="base-url" type="text" value="https://api.openai.com" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-100 dark:border-slate-800 rounded-xl px-4 py-3 text-sm font-mono focus:ring-2 ring-blue-500 ring-offset-2 dark:ring-offset-slate-900 transition-all">
+                                </label>
+                                <label class="block">
+                                    <span class="text-[11px] font-black uppercase tracking-[0.2em] text-slate-400 mb-3 block">Test Endpoint</span>
+                                    <input id="endpoint" type="text" value="/v1/models" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-100 dark:border-slate-800 rounded-xl px-4 py-3 text-sm font-mono focus:ring-2 ring-blue-500 ring-offset-2 dark:ring-offset-slate-900 transition-all">
+                                </label>
+                            </div>
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+                                <div>
+                                    <span class="text-[11px] font-black uppercase tracking-[0.2em] text-slate-400 mb-3 block">Provider Hint</span>
+                                    <select id="provider-hint" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-100 dark:border-slate-800 rounded-xl px-4 py-3 text-sm font-semibold focus:ring-2 ring-blue-500 transition-all">
+                                        <option value="auto">Auto-Detect (Recommended)</option>
+                                        <!-- Providers go here -->
+                                    </select>
+                                </div>
+                                <div>
+                                    <span class="text-[11px] font-black uppercase tracking-[0.2em] text-slate-400 mb-3 block">Auth Type</span>
+                                    <select id="auth-type" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-100 dark:border-slate-800 rounded-xl px-4 py-3 text-sm font-semibold focus:ring-2 ring-blue-500 transition-all">
+                                        <option value="auto">Auto (Detect Header/Query)</option>
+                                        <option value="bearer">Bearer Token</option>
+                                        <option value="x-api-key">x-api-key Header</option>
+                                        <option value="query">Query Parameter</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+
+                    <!-- Batch Test Form (Hidden) -->
+                    <div id="form-batch" class="space-y-6 hidden">
+                        <section class="p-6 md:p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+                            <span class="text-[11px] font-black uppercase tracking-[0.2em] text-slate-400 mb-4 block">Batch Processing Queue</span>
+                            <div id="batch-list" class="space-y-4 mb-6">
+                                <div class="flex gap-3 items-center group">
+                                    <div class="flex-1 bg-slate-50 dark:bg-slate-950 border border-slate-100 dark:border-slate-800 rounded-xl px-4 py-3 flex gap-4">
+                                        <input type="text" placeholder="API Key" class="flex-1 bg-transparent border-none p-0 text-sm font-mono focus:ring-0 batch-key">
+                                        <input type="text" placeholder="Base URL" value="https://api.openai.com" class="flex-1 bg-transparent border-none p-0 text-sm font-mono focus:ring-0 border-l border-slate-200 dark:border-slate-800 pl-4 batch-url">
+                                    </div>
+                                    <button class="p-3 text-slate-300 hover:text-red-500 transition-colors remove-batch-item"><span class="material-symbols-outlined">delete</span></button>
+                                </div>
+                            </div>
+                            <button id="add-batch-item" class="w-full py-3 border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-xl text-slate-400 hover:text-blue-500 hover:border-blue-500 transition-all text-sm font-bold uppercase tracking-widest">+ Add Key to Queue</button>
+                        </section>
+                    </div>
+
+                    <!-- Action Button -->
+                    <button id="run-test" class="w-full py-6 rounded-3xl bg-gradient-to-br from-blue-500 to-blue-700 text-white font-black text-xl shadow-2xl shadow-blue-500/20 active:scale-[0.98] hover:shadow-blue-500/40 transition-all flex items-center justify-center gap-4 group">
+                        <span class="material-symbols-outlined font-bold transition-transform group-hover:rotate-12">bolt</span>
+                        <span class="uppercase tracking-[0.2em] text-sm">Initialize Sequence</span>
+                    </button>
+                </div>
+
+                <!-- Result Card (Hidden by default) -->
+                <div id="result-display" class="mt-12 space-y-6 hidden">
+                    <div class="p-8 rounded-[2.5rem] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl relative overflow-hidden">
+                        <div id="result-status-badge" class="absolute top-6 right-6 px-4 py-1 rounded-full text-[10px] font-black tracking-widest uppercase">
+                            STATUS: UNKNOWN
+                        </div>
+                        
+                        <div class="flex flex-col md:flex-row items-center gap-10">
+                            <!-- Confidence Score -->
+                            <div class="text-center md:text-left flex-shrink-0">
+                                <div class="relative w-40 h-40 flex items-center justify-center">
+                                    <svg class="absolute inset-0 w-full h-full -rotate-90">
+                                        <circle cx="80" cy="80" r="70" stroke="currentColor" stroke-width="12" fill="transparent" class="text-slate-100 dark:text-slate-800"></circle>
+                                        <circle id="score-circle" cx="80" cy="80" r="70" stroke="currentColor" stroke-width="12" fill="transparent" stroke-dasharray="440" stroke-dashoffset="440" class="text-blue-600 transition-all duration-1000"></circle>
+                                    </svg>
+                                    <div class="z-10 text-center">
+                                        <span id="score-text" class="text-5xl font-black text-slate-900 dark:text-white tracking-tighter">0<span class="text-xl text-slate-400">%</span></span>
+                                        <p class="text-[9px] font-black uppercase tracking-widest text-slate-400">Confidence</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Metrics Grid -->
+                            <div class="flex-1 grid grid-cols-2 gap-4 w-full">
+                                <div class="bg-slate-50 dark:bg-slate-950 p-4 rounded-2xl">
+                                    <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Latency</p>
+                                    <p id="res-latency" class="text-xl font-bold mono-font">--ms</p>
+                                </div>
+                                <div class="bg-slate-50 dark:bg-slate-950 p-4 rounded-2xl">
+                                    <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Provider</p>
+                                    <p id="res-provider" class="text-xl font-bold truncate">---</p>
+                                </div>
+                                <div class="bg-slate-50 dark:bg-slate-950 p-4 rounded-2xl">
+                                    <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Method Used</p>
+                                    <p id="res-auth" class="text-xl font-bold truncate">---</p>
+                                </div>
+                                <div class="bg-slate-50 dark:bg-slate-950 p-4 rounded-2xl">
+                                    <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">HTTP Status</p>
+                                    <p id="res-http" class="text-xl font-bold">---</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-8 p-4 bg-slate-900 rounded-2xl text-blue-300 text-xs font-mono leading-relaxed overflow-x-auto whitespace-pre-wrap" id="res-message">
+                            // Response detailed message will appear here
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Footer spacer -->
+                <div class="h-32"></div>
+            </div>
+        </main>
+
+        <!-- Right Side: Diagnostics (Visible on large screens) -->
+        <aside class="hidden xl:flex flex-col w-[420px] border-l border-slate-200 dark:border-slate-800 bg-slate-50/30 dark:bg-slate-900/30 p-8 overflow-y-auto no-scrollbar">
+            <h3 class="text-[11px] font-black uppercase tracking-[0.2em] text-slate-400 mb-8 flex items-center gap-3">
+                <span id="diagnostic-spinner" class="w-2 h-2 rounded-full bg-slate-300 transition-colors"></span>
+                Protocol Diagnostics
+            </h3>
+            
+            <div id="diagnostic-timeline" class="space-y-8 relative ml-3">
+                <div class="absolute left-[11px] top-2 bottom-2 w-[1px] bg-slate-200 dark:bg-slate-800"></div>
+                
+                <!-- Initial State -->
+                <div class="flex gap-6 items-center text-slate-300 dark:text-slate-600">
+                   <div class="p-3">Waiting for initialization...</div>
+                </div>
+            </div>
+            
+            <!-- Performance Stats (Subtle) -->
+            <div class="mt-auto grid grid-cols-2 gap-3 opacity-40">
+               <div class="p-3 rounded-xl border border-slate-200 dark:border-slate-800 text-[10px] uppercase font-bold">
+                   <div class="text-slate-400 mb-1">Network Quality</div>
+                   <div class="text-slate-900 dark:text-white">OPTIMAL</div>
+               </div>
+               <div class="p-3 rounded-xl border border-slate-200 dark:border-slate-800 text-[10px] uppercase font-bold">
+                   <div class="text-slate-400 mb-1">Security Score</div>
+                   <div class="text-slate-900 dark:text-white">A+ GRADE</div>
+               </div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- Bottom Navigation Bar (Visible on mobile only) -->
+    <nav class="md:hidden fixed bottom-0 left-0 w-full h-20 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border-t border-slate-200 dark:border-slate-800 flex justify-around items-center px-6 pb-2 z-50">
+        <button class="nav-item active flex flex-col items-center gap-1 text-blue-600">
+            <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">bolt</span>
+            <span class="text-[9px] font-black uppercase tracking-widest">Test</span>
+        </button>
+        <button class="nav-item flex flex-col items-center gap-1 text-slate-400" onclick="alert('History available on desktop')">
+            <span class="material-symbols-outlined">history</span>
+            <span class="text-[9px] font-black uppercase tracking-widest">History</span>
+        </button>
+        <button class="nav-item flex flex-col items-center gap-1 text-slate-400">
+            <span class="material-symbols-outlined">settings</span>
+            <span class="text-[9px] font-black uppercase tracking-widest">Settings</span>
+        </button>
+    </nav>
+
+    <!-- UI Logic Script -->
+    <script>
+        // State
+        let currentTab = 'single';
+        const batchKeys = [];
+
+        // Elements
+        const themeToggle = document.getElementById('theme-toggle');
+        const runTestBtn = document.getElementById('run-test');
+        const providerHintSelect = document.getElementById('provider-hint');
+        const diagnosticTimeline = document.getElementById('diagnostic-timeline');
+        const resultDisplay = document.getElementById('result-display');
+
+        // Initialize theme
+        if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+
+        // Theme Toggle
+        themeToggle.addEventListener('click', () => {
+            document.documentElement.classList.toggle('dark');
+            localStorage.theme = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+        });
+
+        // Tab Switching
+        document.getElementById('tab-single').addEventListener('click', () => switchTab('single'));
+        document.getElementById('tab-batch').addEventListener('click', () => switchTab('batch'));
+
+        function switchTab(tab) {
+            currentTab = tab;
+            document.getElementById('tab-single').className = tab === 'single' 
+                ? "flex-1 py-3 text-xs font-black uppercase tracking-widest rounded-xl bg-white dark:bg-slate-700 shadow-sm text-blue-600 dark:text-blue-400 transition-all"
+                : "flex-1 py-3 text-xs font-black uppercase tracking-widest rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-all";
+            
+            document.getElementById('tab-batch').className = tab === 'batch'
+                ? "flex-1 py-3 text-xs font-black uppercase tracking-widest rounded-xl bg-white dark:bg-slate-700 shadow-sm text-blue-600 dark:text-blue-400 transition-all"
+                : "flex-1 py-3 text-xs font-black uppercase tracking-widest rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-all";
+
+            if (tab === 'single') {
+                document.getElementById('form-single').classList.remove('hidden');
+                document.getElementById('form-batch').classList.add('hidden');
+            } else {
+                document.getElementById('form-single').classList.add('hidden');
+                document.getElementById('form-batch').classList.remove('hidden');
+            }
+        }
+
+        // Add Batch Item
+        document.getElementById('add-batch-item').addEventListener('click', () => {
+            const container = document.getElementById('batch-list');
+            const div = document.createElement('div');
+            div.className = "flex gap-3 items-center group fade-in";
+            div.innerHTML = `
+                <div class="flex-1 bg-slate-50 dark:bg-slate-950 border border-slate-100 dark:border-slate-800 rounded-xl px-4 py-3 flex gap-4">
+                    <input type="text" placeholder="API Key" class="flex-1 bg-transparent border-none p-0 text-sm font-mono focus:ring-0 batch-key">
+                    <input type="text" placeholder="Base URL" value="https://api.openai.com" class="flex-1 bg-transparent border-none p-0 text-sm font-mono focus:ring-0 border-l border-slate-200 dark:border-slate-800 pl-4 batch-url">
+                </div>
+                <button class="p-3 text-slate-300 hover:text-red-500 transition-colors remove-batch-item"><span class="material-symbols-outlined">delete</span></button>
+            `;
+            container.appendChild(div);
+            
+            div.querySelector('.remove-batch-item').addEventListener('click', () => div.remove());
+        });
+
+        // Initialize Providers
+        async function loadProviders() {
+            try {
+                const res = await fetch('/providers');
+                const data = await res.json();
+                if (data.providers) {
+                    data.providers.forEach(p => {
+                        const opt = document.createElement('option');
+                        opt.value = p;
+                        opt.textContent = p.charAt(0).toUpperCase() + p.slice(1);
+                        providerHintSelect.appendChild(opt);
+                    });
+                }
+            } catch (err) {
+                console.error("Failed to load providers", err);
+            }
+        }
+
+        function togglePasswordVisibility(id) {
+            const el = document.getElementById(id);
+            el.type = el.type === 'password' ? 'text' : 'password';
+        }
+
+        // Timeline Helper
+        function updateTimeline(step, status = 'pending', details = '') {
+            const dots = {
+                'pending': '<div class="absolute left-0 w-6 h-6 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center z-10"><span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span></div>',
+                'active': '<div class="absolute left-0 w-6 h-6 rounded-full bg-white dark:bg-slate-900 flex items-center justify-center border border-blue-500 z-10"><span class="w-2 h-2 rounded-full bg-blue-500 animate-ping"></span></div>',
+                'success': '<div class="absolute left-0 w-6 h-6 rounded-full bg-white dark:bg-slate-900 flex items-center justify-center border border-green-500 z-10"><span class="material-symbols-outlined text-[14px] text-green-500 font-black">check</span></div>',
+                'error': '<div class="absolute left-0 w-6 h-6 rounded-full bg-white dark:bg-slate-900 flex items-center justify-center border border-red-500 z-10"><span class="material-symbols-outlined text-[14px] text-red-500 font-black">close</span></div>'
+            };
+
+            const html = `
+                <div class="relative pl-10 fade-in">
+                    ${dots[status]}
+                    <div class="flex-1">
+                        <p class="text-xs font-black text-slate-800 dark:text-slate-200 uppercase tracking-widest">${step}</p>
+                        <p class="text-[10px] text-slate-400 mono-font mt-0.5">${details}</p>
+                    </div>
+                </div>
+            `;
+            
+            if (status === 'active') {
+                diagnosticTimeline.innerHTML += html;
+                document.getElementById('diagnostic-spinner').className = "w-2 h-2 rounded-full bg-blue-500 animate-pulse";
+            } else {
+                // Update last item or append
+                diagnosticTimeline.innerHTML += html;
+                if (status === 'success' || status === 'error') {
+                   document.getElementById('diagnostic-spinner').className = "w-2 h-2 rounded-full bg-slate-300";
+                }
+            }
+            // Scroll to bottom
+            diagnosticTimeline.parentElement.scrollTop = diagnosticTimeline.parentElement.scrollHeight;
+        }
+
+        // Run Test
+        runTestBtn.addEventListener('click', async () => {
+            if (currentTab === 'single') {
+                await runSingleTest();
+            } else {
+                await runBatchTest();
+            }
+        });
+
+        async function runSingleTest() {
+            const apiKey = document.getElementById('api-key').value;
+            const baseUrl = document.getElementById('base-url').value;
+            const endpoint = document.getElementById('endpoint').value;
+            const providerHint = document.getElementById('provider-hint').value;
+            const authType = document.getElementById('auth-type').value;
+
+            if (!apiKey || !baseUrl) {
+                alert("API Key and Base URL are required.");
+                return;
+            }
+
+            // Reset UI
+            resultDisplay.classList.add('hidden');
+            diagnosticTimeline.innerHTML = '';
+            runTestBtn.disabled = true;
+            runTestBtn.innerHTML = '<span class="material-symbols-outlined animate-spin">autorenew</span> <span class="uppercase tracking-widest text-sm">Sequence Running...</span>';
+
+            const startTime = Date.now();
+            updateTimeline('INIT_SEQUENCE', 'active', 'Initializing diagnostic core...');
+            
+            setTimeout(() => {
+                updateTimeline('PROVIDER_SCAN', 'success', `Hint: ${providerHint}`);
+                updateTimeline('AUTH_STRATEGY', 'active', `Using ${authType} validation`);
+            }, 400);
+
+            try {
+                const res = await fetch('/test-api-key', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        api_key: apiKey,
+                        base_url: baseUrl,
+                        test_endpoint: endpoint,
+                        provider_hint: providerHint !== 'auto' ? providerHint : undefined,
+                        auth_type: authType !== 'auto' ? authType : undefined
+                    })
+                });
+
+                const data = await res.json();
+                const latency = Date.now() - startTime;
+
+                updateTimeline('REMOTE_FETCH', 'success', `Response received in ${latency}ms`);
+                updateTimeline('CLASSIFICATION', 'success', `Status: ${data.status}`);
+
+                showResult(data, latency);
+                saveToHistory(data, apiKey, 'single');
+
+            } catch (err) {
+                updateTimeline('CRITICAL_FAILURE', 'error', err.message);
+                console.error(err);
+            } finally {
+                runTestBtn.disabled = false;
+                runTestBtn.innerHTML = '<span class="material-symbols-outlined font-bold">bolt</span> <span class="uppercase tracking-[0.2em] text-sm">Initialize Sequence</span>';
+            }
+        }
+
+        async function runBatchTest() {
+            const keys = Array.from(document.querySelectorAll('#batch-list .group')).map(el => ({
+                api_key: el.querySelector('.batch-key').value,
+                base_url: el.querySelector('.batch-url').value
+            })).filter(k => k.api_key && k.base_url);
+
+            if (keys.length === 0) {
+                alert("Add at least one key to queue.");
+                return;
+            }
+
+            runTestBtn.disabled = true;
+            runTestBtn.innerHTML = '<span class="material-symbols-outlined animate-spin">autorenew</span> <span class="uppercase tracking-widest text-sm">Processing Batch...</span>';
+            diagnosticTimeline.innerHTML = '';
+            updateTimeline('BATCH_START', 'active', `Processing ${keys.length} keys concurrently`);
+
+            try {
+                const res = await fetch('/test-multiple', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ keys })
+                });
+
+                const data = await res.json();
+                updateTimeline('BATCH_COMPLETE', 'success', `Detected ${data.summary.active} active keys`);
+                
+                // Show summary in result box
+                showBatchSummary(data);
+                
+            } catch (err) {
+                updateTimeline('BATCH_FAILURE', 'error', err.message);
+            } finally {
+                runTestBtn.disabled = false;
+                runTestBtn.innerHTML = '<span class="material-symbols-outlined font-bold">bolt</span> <span class="uppercase tracking-[0.2em] text-sm">Initialize Sequence</span>';
+            }
+        }
+
+        function showResult(data, latency) {
+            resultDisplay.classList.remove('hidden');
+            
+            // Score anim
+            const score = data.confidence || 0;
+            const circle = document.getElementById('score-circle');
+            const scoreText = document.getElementById('score-text');
+            
+            const offset = 440 - (440 * score) / 100;
+            circle.style.strokeDashoffset = offset;
+            
+            // Text color for status
+            const badge = document.getElementById('result-status-badge');
+            let colorClass = 'bg-slate-100 text-slate-500';
+            if (data.status === 'active') colorClass = 'bg-green-100 text-green-700 border border-green-200';
+            else if (data.status === 'invalid') colorClass = 'bg-red-100 text-red-700 border border-red-200';
+            
+            badge.className = `absolute top-6 right-6 px-4 py-1 rounded-full text-[10px] font-black tracking-widest uppercase ${colorClass}`;
+            badge.textContent = `STATUS: ${data.status}`;
+
+            scoreText.innerHTML = `${score}<span class="text-xl text-slate-400">%</span>`;
+            document.getElementById('res-latency').textContent = `${latency}ms`;
+            document.getElementById('res-provider').textContent = data.provider_detected || 'Unknown';
+            document.getElementById('res-auth').textContent = data.auth_type_used || 'N/A';
+            document.getElementById('res-http').textContent = data.http_status || '---';
+            document.getElementById('res-message').textContent = data.message || 'No additional details provided.';
+            
+            resultDisplay.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function showBatchSummary(data) {
+            resultDisplay.classList.remove('hidden');
+            document.getElementById('res-message').textContent = JSON.stringify(data.summary, null, 2);
+            document.getElementById('res-provider').textContent = 'Multi-Batch';
+            document.getElementById('res-latency').textContent = 'Mixed';
+            // Simple summary view
+            const scoreText = document.getElementById('score-text');
+            const activeCount = data.summary.active;
+            const total = data.total;
+            const percent = Math.round((activeCount / total) * 100);
+            
+            scoreText.innerHTML = `${percent}<span class="text-xl text-slate-400">%</span>`;
+            const circle = document.getElementById('score-circle');
+            circle.style.strokeDashoffset = 440 - (440 * percent) / 100;
+            
+            const badge = document.getElementById('result-status-badge');
+            badge.textContent = `BATCH: ${activeCount}/${total} ACTIVE`;
+            badge.className = "absolute top-6 right-6 px-4 py-1 rounded-full text-[10px] font-black tracking-widest uppercase bg-blue-100 text-blue-700 border border-blue-200";
+        }
+
+        function saveToHistory(data, key, type) {
+            const history = JSON.parse(localStorage.getItem('api_test_history') || '[]');
+            const entry = {
+                key: key.substring(0, 4) + '****' + key.substring(key.length - 4),
+                status: data.status,
+                provider: data.provider_detected,
+                time: new Date().toISOString()
+            };
+            history.unshift(entry);
+            localStorage.setItem('api_test_history', JSON.stringify(history.slice(0, 10)));
+            renderHistory();
+        }
+
+        function renderHistory() {
+            const container = document.getElementById('desktop-history');
+            const history = JSON.parse(localStorage.getItem('api_test_history') || '[]');
+            
+            if (history.length === 0) return;
+            
+            container.innerHTML = history.map(item => `
+                <div class="p-3 rounded-xl hover:bg-white dark:hover:bg-slate-800 cursor-pointer transition-all border border-transparent hover:border-slate-200 dark:hover:border-slate-700 group">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-[10px] font-mono text-slate-500">${item.key}</span>
+                        <span class="w-1.5 h-1.5 rounded-full ${item.status === 'active' ? 'bg-green-500' : 'bg-red-500'}"></span>
+                    </div>
+                    <p class="text-[11px] font-black uppercase text-slate-700 dark:text-slate-300">${item.provider || 'Unknown'}</p>
+                </div>
+            `).join('');
+        }
+
+        // Init
+        loadProviders();
+        renderHistory();
+
+    </script>
+</body>
+</html>
